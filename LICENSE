@@ -1,0 +1,20 @@
+ReadingTrack for Linux
+Copyright (c) 2026 Boolescale Engineering Private Limited. All rights reserved.
+
+ReadingTrack for Linux is proprietary software, provided free of charge.
+
+You may download, install and use it. Anyone may redistribute the unmodified release archives published at
+https://github.com/readingtrack/readingtrack-linux/releases, and Flatpak packages built from them (including on
+Flathub), provided this notice is kept with them.
+
+You may not modify, reverse engineer, decompile or disassemble the software, except where the law allows it
+regardless of this notice.
+
+Use of the software and of the ReadingTrack account service is subject to the ReadingTrack Terms of Service:
+https://www.readingtrack.com/terms-of-service
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. IN NO EVENT SHALL THE AUTHORS
+OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+
+PDFium, which the Flatpak package installs alongside the app, is distributed under its own BSD-style license
+(https://pdfium.googlesource.com/pdfium/+/main/LICENSE).

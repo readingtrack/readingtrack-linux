@@ -1,0 +1,46 @@
+# Flathub manifest for ReadingTrack on Linux. The app is closed source: it is built from the ReadingTrack sources
+# against this same runtime (org.gnome.Platform 49) and published here as a release archive, which this manifest
+# installs. PDFium is the pinned bblanchon/pdfium-binaries release (building Chromium's PDFium from source needs
+# the Chromium toolchain and hours of build time).
+id: com.boolescale.readingtrack
+runtime: org.gnome.Platform
+runtime-version: '51'
+sdk: org.gnome.Sdk
+command: readingtrack-study
+finish-args:
+  - --share=ipc
+  - --socket=wayland
+  - --socket=fallback-x11
+  - --device=dri
+  # ReadingTrack account sync, saved web articles, feedback and article images.
+  - --share=network
+modules:
+  - name: pdfium
+    buildsystem: simple
+    build-commands:
+      - install -Dm644 lib/libpdfium.so /app/lib/libpdfium.so
+      - install -Dm644 LICENSE /app/share/licenses/pdfium/LICENSE
+    sources:
+      - type: archive
+        url: https://github.com/bblanchon/pdfium-binaries/releases/download/chromium/8179/pdfium-linux-x64.tgz
+        sha256: b4766a6bf2856efbcc6c3cc7d6ae9022bdc6bb36ddc1acdd92d1f1873f773f4b
+        strip-components: 0
+        only-arches:
+          - x86_64
+
+  - name: readingtrack
+    buildsystem: simple
+    build-commands:
+      - install -Dm755 bin/readingtrack-study /app/bin/readingtrack-study
+      # The local MCP server for Claude and Codex (Preferences → Claude and Codex).
+      - install -Dm755 bin/rts-mcp /app/bin/rts-mcp
+      - install -Dm644 share/applications/com.boolescale.readingtrack.desktop -t /app/share/applications
+      - install -Dm644 share/metainfo/com.boolescale.readingtrack.metainfo.xml -t /app/share/metainfo
+      - cp -r share/icons /app/share/
+      - install -Dm644 LICENSE -t /app/share/licenses/com.boolescale.readingtrack
+    sources:
+      - type: archive
+        url: https://github.com/readingtrack/readingtrack-linux/releases/download/v0.1.0/readingtrack-linux-0.1.0-x86_64.tar.xz
+        sha256: 9a86ab36cdf949339bc0774cbde9ad0af40c014d168bdee25ed0ae77a9d0c6e2
+        only-arches:
+          - x86_64
