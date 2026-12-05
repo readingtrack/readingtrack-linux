@@ -4,68 +4,309 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ReadingTrack for Linux</title>
+<meta name="description" content="A native Linux app for PDFs and research papers. Highlight, write what you understood, turn passages into review cards, and let Claude quiz you. Free, installs with Flatpak.">
 <link rel="icon" href="icon.png">
+<link rel="canonical" href="https://www.readingtrack.com/linux">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ReadingTrack for Linux">
+<meta property="og:description" content="Read papers on Linux. Remember what you read. Free, installs with Flatpak.">
+<meta property="og:image" content="https://readingtrack.github.io/readingtrack-linux/social.png">
+<meta name="twitter:card" content="summary_large_image">
 <style>
-  :root { --bg: #fbfaf8; --fg: #1d1b20; --dim: #5f5a66; --card: #ffffff; --line: #e6e1ea; --accent: #812e86; --code: #f3eff5; }
-  @media (prefers-color-scheme: dark) {
-    :root { --bg: #1b1a1e; --fg: #ece8ef; --dim: #aaa3b0; --card: #252329; --line: #3a3640; --accent: #d79be0; --code: #2e2b33; }
+  :root {
+    --bg: #fafaf7; --ink: #213e36; --muted: #60756c; --green: #2f7d6d; --green-ink: #255f53;
+    --tint: #eef3e9; --strip: #eaf0e3; --line: #d2dfca; --line-soft: #e1e8e0; --card: #fffefb;
+    --frame: #f0f4ea; --code: #fffefb; --chip: #eef2e8; --gold: #c5a94a;
+    --serif: Georgia, "Noto Serif", "DejaVu Serif", serif;
+    --sans: Inter, system-ui, -apple-system, "Segoe UI", Cantarell, "Noto Sans", sans-serif;
+    --mono: ui-monospace, "Cascadia Code", "DejaVu Sans Mono", Menlo, monospace;
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Cantarell, sans-serif; }
-  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 64px; }
-  header { display: flex; gap: 16px; align-items: center; margin-bottom: 8px; }
-  header img { width: 64px; height: 64px; }
-  h1 { font-size: 28px; margin: 0; }
-  .lead { color: var(--dim); margin: 4px 0 32px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; margin-bottom: 16px; }
-  h2 { font-size: 18px; margin: 0 0 8px; }
-  p { margin: 8px 0; }
-  .button { display: inline-block; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; padding: 10px 18px; border-radius: 999px; margin: 6px 0; }
-  @media (prefers-color-scheme: dark) { .button { color: #1b1a1e; } }
-  pre { background: var(--code); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 14px; margin: 8px 0; }
-  code { font-family: ui-monospace, "Cascadia Code", "DejaVu Sans Mono", monospace; }
-  .small { color: var(--dim); font-size: 14px; }
-  a { color: var(--accent); }
-  img.shot { width: 100%; border-radius: 10px; border: 1px solid var(--line); margin: 8px 0 24px; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); overflow-wrap: anywhere; }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; height: auto; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
+
+  /* Navigation */
+  .nav { border-bottom: 1px solid var(--line-soft); }
+  .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-top: 20px; padding-bottom: 20px; }
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 19px; text-decoration: none; }
+  .brand img { width: 34px; height: 34px; }
+  .brand span { font-weight: 400; color: var(--muted); font-size: 14px; }
+  .nav nav { display: flex; align-items: center; gap: 26px; font-size: 14px; }
+  .nav nav a { text-decoration: none; }
+  .nav nav a:hover { text-decoration: underline; }
+  .nav .cta { border: 1px solid var(--line); border-radius: 8px; padding: 9px 16px; }
+
+  /* Hero */
+  .hero { display: grid; grid-template-columns: .85fr 1.15fr; gap: 48px; align-items: center; padding-top: 64px; padding-bottom: 72px; }
+  .eyebrow { font-size: 12px; letter-spacing: 2.4px; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  h1 { font: 400 clamp(40px, 4.4vw, 60px)/1.08 var(--serif); letter-spacing: -1.5px; margin: 18px 0 22px; }
+  h1 em { color: var(--green); }
+  .lead { font-size: 17px; color: var(--muted); max-width: 470px; margin: 0; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .button { display: inline-flex; align-items: center; gap: 12px; padding: 14px 22px; border-radius: 8px; font-weight: 600; font-size: 15px; text-decoration: none; }
+  .button.primary { background: var(--green); color: #fff; box-shadow: 0 4px 10px #2f7d6d22; }
+  .button.primary:hover { background: var(--green-ink); }
+  .button.secondary { border: 1px solid var(--line); background: var(--card); }
+  .footnote { font-size: 13px; color: var(--muted); margin-top: 18px; }
+
+  /* Screenshot frames, as on readingtrack.com */
+  .frame { margin: 0; border: 1px solid var(--line); border-radius: 14px; background: var(--frame); padding: 10px; box-shadow: 12px 18px 0 var(--strip); min-width: 0; }
+  .frame .bar { display: flex; justify-content: space-between; align-items: center; font-size: 10px; letter-spacing: .6px; color: #53715e; padding: 6px 4px 12px; }
+  .frame .bar span:first-child { color: #8da68c; letter-spacing: 3px; }
+  .frame img { border-radius: 6px; border: 1px solid #d9e1d6; width: 100%; }
+  .frame figcaption { font-size: 11px; text-align: center; color: #53715e; padding: 12px 0 2px; }
+
+  .strip { display: flex; justify-content: center; gap: 60px; background: var(--strip); padding: 22px 16px; font: italic 19px var(--serif); border-block: 1px solid #dbe5d5; }
+
+  section.band { padding: 84px 0; }
+  section.tint { background: var(--tint); }
+  h2 { font: 400 clamp(30px, 3.3vw, 42px)/1.18 var(--serif); letter-spacing: -1px; margin: 14px 0 18px; }
+  .section-title { max-width: 660px; }
+  .section-title p { color: var(--muted); font-size: 16px; margin: 0; }
+
+  /* Features */
+  .features { display: grid; grid-template-columns: 1fr 1fr; gap: 34px 60px; margin-top: 46px; }
+  .features article { border-top: 1px solid #cddccc; padding-top: 22px; }
+  .features .q { font: italic 22px/1.4 var(--serif); color: var(--green); display: block; margin-bottom: 14px; }
+  .features h3 { font-size: 17px; margin: 0 0 8px; }
+  .features p { font-size: 15px; color: var(--muted); margin: 0; }
+
+  /* Gallery */
+  .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: 34px 30px; margin-top: 46px; }
+  .gallery .frame { box-shadow: 8px 12px 0 var(--strip); background: var(--card); }
+  .gallery .wide { grid-column: 1 / -1; }
+  .gallery a { display: block; }
+
+  /* Claude */
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
+  .split > div { min-width: 0; }
+  .split p { color: var(--muted); }
+  .note { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 34px; box-shadow: 8px 10px 0 #dce7d4; }
+  .note blockquote { font: italic 28px/1.4 var(--serif); border-left: 3px solid var(--gold); padding-left: 18px; margin: 18px 0 26px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .chips span { font-size: 12px; background: var(--chip); padding: 6px 10px; border-radius: 6px; }
+  .link { display: inline-block; margin-top: 14px; font-size: 15px; text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  .link:hover { border-color: var(--green); }
+
+  /* Install */
+  .steps { list-style: none; padding: 0; margin: 44px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+  .steps li { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 26px; min-width: 0; display: flex; flex-direction: column; }
+  .steps .n { font: italic 30px var(--serif); color: #8fa585; }
+  .steps h3 { font-size: 17px; margin: 10px 0 8px; }
+  .steps p { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
+  .cmd { position: relative; margin-top: auto; }
+  .cmd pre { margin: 0; background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px 66px 12px 14px; font: 12.5px/1.6 var(--mono); white-space: pre-wrap; word-break: break-all; }
+  .cmd button { position: absolute; top: 7px; right: 7px; border: 1px solid var(--line); background: var(--tint); color: var(--ink); border-radius: 6px; padding: 4px 10px; font: 600 12px var(--sans); cursor: pointer; }
+  .cmd button:hover { background: var(--strip); }
+  code.inline { font: 13px var(--mono); background: var(--chip); padding: 1px 5px; border-radius: 4px; white-space: nowrap; overflow-wrap: normal; }
+  .distros { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+  .distros span { font-size: 13px; border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 5px 12px; }
+
+  /* FAQ */
+  .faq { max-width: 820px; margin-top: 36px; }
+  .faq details { border-bottom: 1px solid #cbd9c5; padding: 18px 0; }
+  .faq summary { cursor: pointer; font-size: 16px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  .faq summary::after { content: "+"; color: var(--green); font-weight: 400; font-size: 22px; line-height: 1; }
+  .faq details[open] summary::after { content: "−"; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq p { color: var(--muted); font-size: 15px; margin: 12px 0 0; }
+
+  .final { text-align: center; padding: 90px 16px; }
+  .final h2 { max-width: 720px; margin: 16px auto 28px; }
+  .final p { font-size: 14px; color: var(--muted); }
+
+  footer { border-top: 1px solid var(--line-soft); padding: 34px 0 48px; font-size: 13px; color: var(--muted); }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 18px; }
+  footer nav { display: flex; flex-wrap: wrap; gap: 20px; }
+  footer code { font: 12px var(--mono); }
+
+  @media (max-width: 860px) {
+    .wrap { padding: 0 16px; }
+    .nav nav a:not(.cta) { display: none; }
+    .brand span { display: none; }
+    .hero, .split { grid-template-columns: 1fr; gap: 34px; }
+    .hero { padding-top: 36px; padding-bottom: 48px; }
+    .features, .gallery, .steps { grid-template-columns: 1fr; gap: 26px; }
+    .strip { flex-direction: column; gap: 6px; text-align: center; font-size: 17px; }
+    section.band { padding: 56px 0; }
+    .frame { box-shadow: 5px 8px 0 var(--strip); padding: 7px; }
+    .note { padding: 24px; }
+    .note blockquote { font-size: 23px; }
+  }
 </style>
 </head>
 <body>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="https://www.readingtrack.com/"><img src="icon.png" alt="" width="34" height="34">ReadingTrack <span>for Linux</span></a>
+    <nav aria-label="Page sections">
+      <a href="#features">Features</a>
+      <a href="#screenshots">Screenshots</a>
+      <a href="#claude">Claude</a>
+      <a href="#install">Install</a>
+      <a class="cta" href="readingtrack.flatpakref">Install ↓</a>
+    </nav>
+  </div>
+</header>
+
 <main>
-  <header>
-    <img src="icon.png" alt="">
+  <section class="wrap hero">
     <div>
-      <h1>ReadingTrack for Linux</h1>
+      <span class="eyebrow">ReadingTrack for Linux · Free · Flatpak</span>
+      <h1>Read papers on Linux.<br><em>Remember what you read.</em></h1>
+      <p class="lead">A fast, native GNOME app for the PDFs you want to learn from. Highlight a passage, put it in your own words, turn it into a review card, and see it again before you forget it. Claude can quiz you on it too.</p>
+      <div class="actions">
+        <a class="button primary" href="readingtrack.flatpakref">Install with Flatpak <span aria-hidden="true">↓</span></a>
+        <a class="button secondary" href="#screenshots">See it in action</a>
+      </div>
+      <p class="footnote">Fedora · Ubuntu · Debian · Mint · Arch and more · 64-bit · free</p>
     </div>
-  </header>
-  <p class="lead">Read PDFs, highlight what matters, write it in your own words and review it before you forget.</p>
-
-  <img class="shot" src="https://raw.githubusercontent.com/readingtrack/readingtrack-linux/main/screenshots/light-01-today.png" alt="ReadingTrack's Today page">
-
-  <section class="card">
-    <h2>Install</h2>
-    <p>On most Linux desktops, open this file and choose Install in Software:</p>
-    <a class="button" href="readingtrack.flatpakref">Install ReadingTrack</a>
-    <p>Or from a terminal:</p>
-    <pre><code>flatpak install --user https://readingtrack.github.io/readingtrack-linux/readingtrack.flatpakref</code></pre>
-    <p class="small">Needs Flatpak (preinstalled on Fedora, Linux Mint, Pop!_OS and others; on Ubuntu: <code>sudo apt install flatpak</code>).
-      The GNOME runtime comes from Flathub, which is added for you if it isn't already. x86_64 only.</p>
+    <figure class="frame">
+      <div class="bar"><span aria-hidden="true">● ● ●</span><span>READINGTRACK · LINUX</span><span>Flatpak</span></div>
+      <a href="shots/reader.webp"><img src="shots/reader.webp" width="1100" height="780" fetchpriority="high" alt="ReadingTrack for Linux with the Direct Preference Optimization paper open: four highlights in the abstract and the Highlights sidebar listing them."></a>
+      <figcaption>Actual ReadingTrack for Linux window · an arXiv paper shared under CC BY 4.0</figcaption>
+    </figure>
   </section>
 
-  <section class="card">
-    <h2>Updates</h2>
-    <p>Updates come through Software or <code>flatpak update</code>, like any other Flatpak app.</p>
+  <div class="strip"><span>Read in one place.</span><span>Mark what matters.</span><span>Remember it later.</span></div>
+
+  <section class="band" id="features">
+    <div class="wrap">
+      <div class="section-title">
+        <span class="eyebrow">Made for reading that matters</span>
+        <h2>Saving is easy.<br>Remembering is the point.</h2>
+        <p>ReadingTrack keeps the whole loop in one app on your computer: read the paper, mark what matters, say it in your own words, and see it again on a schedule that fits how well you know it.</p>
+      </div>
+      <div class="features">
+        <article><span class="q">A reader that gets out of the way</span><h3>Native, fast, built for papers</h3><p>A GNOME app, not a web page in a window. Fit width or page, thumbnails, the table of contents, and your notes or a second paper side by side.</p></article>
+        <article><span class="q">Find anything you’ve read</span><h3>Search every page, as you type</h3><p>Find a phrase on any page of any PDF in your library. Collections and tags keep a course or project together.</p></article>
+        <article><span class="q">Highlights that come back</span><h3>Cards and daily review</h3><p>Highlight in five colours, or capture a figure or equation. Turn a highlight into a question; daily review schedules it with FSRS.</p></article>
+        <article><span class="q">Notes in your own words</span><h3>Markdown, linked to the source</h3><p>Write what you understood right beside the highlight, open it as a full note, and jump back to the exact page.</p></article>
+        <article><span class="q">Study with a goal</span><h3>Projects, focus and insights</h3><p>Gather the papers, notes and cards for a course, an exam or a literature review, and draft in Write Studio. Focus sessions and your reading owl keep you going.</p></article>
+        <article><span class="q">Take it with you</span><h3>Export and back up</h3><p>Export an annotated PDF, Markdown for Obsidian, or cards for Anki. Back up your library in one file and restore it on Linux or Windows.</p></article>
+      </div>
+    </div>
   </section>
 
-  <section class="card">
-    <h2>Claude and Codex</h2>
-    <p>Preferences → Claude and Codex shows the command that connects your library, for example:</p>
-    <pre><code>claude mcp add --scope user readingtrack -- flatpak run --command=rts-mcp com.boolescale.readingtrack</code></pre>
+  <section class="band tint" id="screenshots">
+    <div class="wrap">
+      <div class="section-title">
+        <span class="eyebrow">See it on your desktop</span>
+        <h2>The whole study loop,<br>native on Linux.</h2>
+        <p>Actual screenshots of ReadingTrack for Linux, with papers from arXiv shared under the Creative Commons Attribution 4.0 licence. Select one to see it full size.</p>
+      </div>
+      <div class="gallery">
+        <figure class="frame wide"><a href="shots/understanding.webp"><img src="shots/understanding.webp" width="1100" height="780" loading="lazy" alt="A green highlight opened in the sidebar with My understanding written beneath it."></a><figcaption>Say it in your own words, right beside the highlight.</figcaption></figure>
+        <figure class="frame"><a href="shots/library.webp"><img src="shots/library.webp" width="1100" height="780" loading="lazy" alt="The Library: six papers as cover tiles with page counts and highlight status."></a><figcaption>Your library, searchable on every page.</figcaption></figure>
+        <figure class="frame"><a href="shots/review.webp"><img src="shots/review.webp" width="1100" height="780" loading="lazy" alt="Review: a card's question and answer with Again, Hard, Good and Easy."></a><figcaption>Review cards made from your own highlights.</figcaption></figure>
+        <figure class="frame"><a href="shots/notes.webp"><img src="shots/notes.webp" width="1100" height="780" loading="lazy" alt="A Markdown note previewed with headings and lists, linked to its source highlight."></a><figcaption>Markdown notes that stay linked to their sources.</figcaption></figure>
+        <figure class="frame"><a href="shots/project.webp"><img src="shots/project.webp" width="1100" height="780" loading="lazy" alt="A literature review project with four papers, cards due and its goal."></a><figcaption>A project for a course, an exam or a literature review.</figcaption></figure>
+        <figure class="frame"><a href="shots/focus.webp"><img src="shots/focus.webp" width="1100" height="780" loading="lazy" alt="A focus session running, with the reading owl in the corner saying Reading along with you."></a><figcaption>Focus sessions, with your reading owl reading along.</figcaption></figure>
+        <figure class="frame"><a href="shots/insights-dark.webp"><img src="shots/insights-dark.webp" width="1100" height="780" loading="lazy" alt="Insights in dark mode: reading totals, the reading owl, the reading rhythm calendar and the study forecast."></a><figcaption>Insights and your reading owl, in dark mode.</figcaption></figure>
+      </div>
+    </div>
   </section>
 
-  <p class="small">ReadingTrack is free to use and closed source (<a href="https://github.com/readingtrack/readingtrack-linux/blob/main/LICENSE">license</a>).
-    Packages are signed with the ReadingTrack Flatpak key, fingerprint <code>152C B917 893A C963 B50E 12B8 D8E2 883A 68F7 E574</code>.
-    <a href="https://www.readingtrack.com/">readingtrack.com</a> ·
-    <a href="https://github.com/readingtrack/readingtrack-linux/issues">Report a problem</a></p>
+  <section class="band" id="claude">
+    <div class="wrap split">
+      <div>
+        <span class="eyebrow">Works with Claude Code and Codex</span>
+        <h2>Quiz yourself<br>with Claude.</h2>
+        <p>ReadingTrack comes with a local connection to your library. Add it to Claude Code or Codex with the command in Preferences → Claude and Codex, then ask for exam questions from your highlights, a quiz on a chapter, or a summary note.</p>
+        <p>Claude’s cards arrive as drafts, linked to their highlight or page, and nothing reaches your daily review until you accept it in Review → Suggested cards. It runs on your computer, with your own Claude plan.</p>
+        <a class="link" href="https://www.readingtrack.com/integrations/ai-assistants">ReadingTrack and AI assistants →</a>
+      </div>
+      <div class="note">
+        <span class="eyebrow">Ask Claude</span>
+        <blockquote>“Make 10 exam questions from my DPO highlights.”</blockquote>
+        <span class="eyebrow">Then</span>
+        <p>“Quiz me on section 4, and save the ones I got wrong as cards.”</p>
+        <div class="chips"><span>Drafts you approve</span><span>Linked to the page</span><span>Your Claude plan</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band tint" id="install">
+    <div class="wrap">
+      <div class="section-title">
+        <span class="eyebrow">Three steps, a few minutes</span>
+        <h2>Install it<br>your way.</h2>
+        <p>One Flatpak runs on most 64-bit distributions. Packages come from ReadingTrack’s own signed repository; the GNOME runtime comes from Flathub, which is added for you.</p>
+      </div>
+      <ol class="steps">
+        <li>
+          <span class="n">01</span>
+          <h3>Have Flatpak</h3>
+          <p>Most distributions include it. On Ubuntu and Debian, install it once:</p>
+          <div class="cmd"><pre><code>sudo apt install flatpak</code></pre><button type="button" data-copy>Copy</button></div>
+        </li>
+        <li>
+          <span class="n">02</span>
+          <h3>Install ReadingTrack</h3>
+          <p>Choose <a href="readingtrack.flatpakref">Install with Flatpak</a> and open it in Software, or run:</p>
+          <div class="cmd"><pre><code>flatpak install --user https://readingtrack.github.io/readingtrack-linux/readingtrack.flatpakref</code></pre><button type="button" data-copy>Copy</button></div>
+        </li>
+        <li>
+          <span class="n">03</span>
+          <h3>Connect Claude (optional)</h3>
+          <p>Preferences → Claude and Codex shows this command too:</p>
+          <div class="cmd"><pre><code>claude mcp add --scope user readingtrack -- flatpak run --command=rts-mcp com.boolescale.readingtrack</code></pre><button type="button" data-copy>Copy</button></div>
+        </li>
+      </ol>
+      <div class="distros" aria-label="Distributions"><span>Fedora</span><span>Ubuntu</span><span>Debian</span><span>Linux Mint</span><span>Pop!_OS</span><span>openSUSE</span><span>Arch</span><span>elementary OS</span></div>
+      <p class="footnote">Updates arrive through Software or <code class="inline">flatpak update</code>. ARM computers aren’t supported yet.</p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="section-title">
+        <span class="eyebrow">The details matter</span>
+        <h2>Before you start.</h2>
+      </div>
+      <div class="faq">
+        <details open><summary>Are my PDFs uploaded?</summary><p>No. PDFs you open stay on your computer, with their highlights, notes, cards and review history. The app has no ads or third-party tracking. Signing in to ReadingTrack (optional) brings in the web articles you saved, and keeps offline copies on your computer.</p></details>
+        <details><summary>Can I bring my library from Windows?</summary><p>Yes. Back up your library in ReadingTrack for Windows and restore the file from Preferences on Linux. PDFs, highlights, notes, cards and review history come with it.</p></details>
+        <details><summary>What does Claude see?</summary><p>Only what it reads through the local connection when you ask: your highlights, notes and the pages you ask about. It can save a note and draft cards, which wait for you to accept them. Nothing is shared unless you connect Claude Code or Codex yourself.</p></details>
+        <details><summary>Is it free? Is it open source?</summary><p>It is free to use. It is closed source; packages are signed with the ReadingTrack key below. Some future features may be part of ReadingTrack Pro, as on the web.</p></details>
+        <details><summary>Is it on Flathub?</summary><p>Not yet; a Flathub listing is in preparation. Installing from this repository now gives you the same app, and updates keep coming through Flatpak.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="final tint">
+    <span class="eyebrow">Free · Flatpak · Linux</span>
+    <h2>Study what you read, not just save it.</h2>
+    <a class="button primary" href="readingtrack.flatpakref">Install with Flatpak <span aria-hidden="true">↓</span></a>
+    <p>Install it, import a PDF, and make your first card today.</p>
+  </section>
 </main>
+
+<footer>
+  <div class="wrap">
+    <div>© Boolescale Engineering Private Limited · signed with the ReadingTrack Flatpak key <code>152C B917 893A C963 B50E 12B8 D8E2 883A 68F7 E574</code></div>
+    <nav aria-label="Footer">
+      <a href="https://www.readingtrack.com/linux">readingtrack.com</a>
+      <a href="https://www.readingtrack.com/privacy-policy">Privacy</a>
+      <a href="https://github.com/readingtrack/readingtrack-linux/blob/main/LICENSE">License</a>
+      <a href="https://github.com/readingtrack/readingtrack-linux/issues">Report a problem</a>
+    </nav>
+  </div>
+</footer>
+
+<script>
+  // Copy buttons: progressive; without the clipboard API the command stays selectable.
+  document.querySelectorAll('[data-copy]').forEach(button => {
+    button.addEventListener('click', async () => {
+      const text = button.parentElement.querySelector('code').textContent;
+      try { await navigator.clipboard.writeText(text); button.textContent = 'Copied'; }
+      catch { button.textContent = 'Select it'; }
+      setTimeout(() => { button.textContent = 'Copy'; }, 1800);
+    });
+  });
+</script>
 </body>
 </html>
