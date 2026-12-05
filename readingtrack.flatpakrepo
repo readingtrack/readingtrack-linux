@@ -1,0 +1,8 @@
+[Flatpak Repo]
+Title=ReadingTrack
+Url=https://readingtrack.github.io/readingtrack-linux/repo/
+Homepage=https://www.readingtrack.com/
+Comment=ReadingTrack for Linux, from Boolescale
+Description=Read PDFs, highlight, and remember what you read.
+Icon=https://readingtrack.github.io/readingtrack-linux/icon.png
+GPGKey=mDMEaxPI+BYJKwYBBAHaRw8BAQdAoVTsEi/Ye5iZwBpssYzOoMbJP2+mxA6UZkC0HFaWe9+0OlJlYWRpbmdUcmFjayBGbGF0cGFrIHJlcG9zaXRvcnkgPHN1cHBvcnRAcmVhZGluZ3RyYWNrLmNvbT6IkAQTFgoAOBYhBBUsuReJOsljtQ4SuNjiiDpo9+V0BQJrE8j4AhsDBQsJCAcCBhUKCQgLAgQWAgMBAh4BAheAAAoJENjiiDpo9+V0Q1YA/0B6IrIKv9OzOppJgYCaTAc+etWEj7VVg/EjZ286UIwvAP9wOLFlxAjbiPzWJ6zSvhVCWSDUDGXmiADDl0Ofzl/NCQ==

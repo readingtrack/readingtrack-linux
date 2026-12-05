@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReadingTrack for Linux</title>
+<link rel="icon" href="icon.png">
+<style>
+  :root { --bg: #fbfaf8; --fg: #1d1b20; --dim: #5f5a66; --card: #ffffff; --line: #e6e1ea; --accent: #812e86; --code: #f3eff5; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #1b1a1e; --fg: #ece8ef; --dim: #aaa3b0; --card: #252329; --line: #3a3640; --accent: #d79be0; --code: #2e2b33; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Cantarell, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 48px 16px 64px; }
+  header { display: flex; gap: 16px; align-items: center; margin-bottom: 8px; }
+  header img { width: 64px; height: 64px; }
+  h1 { font-size: 28px; margin: 0; }
+  .lead { color: var(--dim); margin: 4px 0 32px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; margin-bottom: 16px; }
+  h2 { font-size: 18px; margin: 0 0 8px; }
+  p { margin: 8px 0; }
+  .button { display: inline-block; background: var(--accent); color: #fff; text-decoration: none; font-weight: 600; padding: 10px 18px; border-radius: 999px; margin: 6px 0; }
+  @media (prefers-color-scheme: dark) { .button { color: #1b1a1e; } }
+  pre { background: var(--code); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font-size: 14px; margin: 8px 0; }
+  code { font-family: ui-monospace, "Cascadia Code", "DejaVu Sans Mono", monospace; }
+  .small { color: var(--dim); font-size: 14px; }
+  a { color: var(--accent); }
+  img.shot { width: 100%; border-radius: 10px; border: 1px solid var(--line); margin: 8px 0 24px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon.png" alt="">
+    <div>
+      <h1>ReadingTrack for Linux</h1>
+    </div>
+  </header>
+  <p class="lead">Read PDFs, highlight what matters, write it in your own words and review it before you forget.</p>
+
+  <img class="shot" src="https://raw.githubusercontent.com/readingtrack/readingtrack-linux/main/screenshots/light-01-today.png" alt="ReadingTrack's Today page">
+
+  <section class="card">
+    <h2>Install</h2>
+    <p>On most Linux desktops, open this file and choose Install in Software:</p>
+    <a class="button" href="readingtrack.flatpakref">Install ReadingTrack</a>
+    <p>Or from a terminal:</p>
+    <pre><code>flatpak install --user https://readingtrack.github.io/readingtrack-linux/readingtrack.flatpakref</code></pre>
+    <p class="small">Needs Flatpak (preinstalled on Fedora, Linux Mint, Pop!_OS and others; on Ubuntu: <code>sudo apt install flatpak</code>).
+      The GNOME runtime comes from Flathub, which is added for you if it isn't already. x86_64 only.</p>
+  </section>
+
+  <section class="card">
+    <h2>Updates</h2>
+    <p>Updates come through Software or <code>flatpak update</code>, like any other Flatpak app.</p>
+  </section>
+
+  <section class="card">
+    <h2>Claude and Codex</h2>
+    <p>Preferences → Claude and Codex shows the command that connects your library, for example:</p>
+    <pre><code>claude mcp add --scope user readingtrack -- flatpak run --command=rts-mcp com.boolescale.readingtrack</code></pre>
+  </section>
+
+  <p class="small">ReadingTrack is free to use and closed source (<a href="https://github.com/readingtrack/readingtrack-linux/blob/main/LICENSE">license</a>).
+    Packages are signed with the ReadingTrack Flatpak key, fingerprint <code>152C B917 893A C963 B50E 12B8 D8E2 883A 68F7 E574</code>.
+    <a href="https://www.readingtrack.com/">readingtrack.com</a> ·
+    <a href="https://github.com/readingtrack/readingtrack-linux/issues">Report a problem</a></p>
+</main>
+</body>
+</html>
