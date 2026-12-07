@@ -14,6 +14,8 @@ finish-args:
   - --device=dri
   # ReadingTrack account sync, saved web articles, feedback and article images.
   - --share=network
+  # Read aloud: speech-dispatcher's socket (the voices installed on the computer).
+  - --filesystem=xdg-run/speech-dispatcher:ro
 modules:
   - name: pdfium
     buildsystem: simple
@@ -40,7 +42,7 @@ modules:
       - install -Dm644 LICENSE -t /app/share/licenses/com.boolescale.readingtrack
     sources:
       - type: archive
-        url: https://github.com/readingtrack/readingtrack-linux/releases/download/v0.1.0/readingtrack-linux-0.1.0-x86_64.tar.xz
-        sha256: 9a86ab36cdf949339bc0774cbde9ad0af40c014d168bdee25ed0ae77a9d0c6e2
+        url: https://github.com/readingtrack/readingtrack-linux/releases/download/v0.2.0/readingtrack-linux-0.2.0-x86_64.tar.xz
+        sha256: 6b72b24dee55c31010b2f0654be6453621cc6992b047b66c426da1b6e1b1d59b
         only-arches:
           - x86_64
